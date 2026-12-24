@@ -1,16 +1,25 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "firstonline",
+  "title": "First Online",
+  "description": "Compare what Canadians did online in 2003 by province, territory or age. Check how home access changed from 2000 to 2003.",
+  "category": "explorers",
+  "tags": [
+    "Internet history",
+    "Canada",
+    "Statistics Canada",
+    "email",
+    "online games",
+    "CD-ROM",
+    "chat rooms",
+    "home Internet"
+  ],
+  "icon": "mail",
+  "url": "/firstonline/",
+  "source": "https://github.com/jsdyer/firstonline",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "reference",
+    "detail": "Statistics Canada survey tables on Internet use, computers and home access in 2000 and 2003."
   }
 }

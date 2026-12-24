@@ -1,40 +1,103 @@
 <!doctype html>
-<html lang="en-CA" data-theme="forest">
+<html lang="en-CA" data-theme="lagoon">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="{{DESCRIPTION}}">
-  <title>{{TITLE}} · CoolCode</title>
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./app.mjs"></script>
-  {{VISIT_COUNTER}}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="{{DESCRIPTION}}">
+<title>Compare Internet Use in Canada in 2003 · CoolCode</title>
+<link rel="stylesheet" href="./style.css">
+<link rel="icon" href="./icon.svg">
+<script type="module" src="./app.mjs"></script>
+{{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
-  <a class="skip" href="#main">Skip to content</a>
-  <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; instructions ↗</a></header>
-  <main id="main">
-    <h1>{{TITLE}}</h1>
-    <p class="intro">{{DESCRIPTION}}</p>
-    {{COMMITMENTS}}
-    <section aria-labelledby="example-title">
-      <h2 id="example-title">Remove duplicate lines</h2>
-      <p>Edit the city names or paste your own list, one item per line. The first copy of each line keeps its place.</p>
-      <p id="status" role="status" aria-live="polite">3 unique lines. 1 duplicate removed.</p>
-      <div class="panels">
-        <div><label for="input">Original lines</label><textarea id="input" rows="5" maxlength="100000" spellcheck="false" placeholder="Paste one item per line">Halifax
-Langley
-Halifax
-Vancouver</textarea></div>
-        <div><label for="output">Cleaned lines</label><textarea id="output" rows="5" readonly spellcheck="false">Halifax
-Langley
-Vancouver</textarea></div>
-      </div>
-      <div class="actions"><button id="sample" type="button">Restore example</button><button id="clear" type="button">Clear</button><button id="copy" type="button" hidden>Copy result</button></div>
-      <noscript><p>This tool needs JavaScript to process your text. The source is available above.</p></noscript>
-    </section>
-    <!-- common-use-links -->
-    <aside aria-label="Privacy"><strong>Stays on your device.</strong> The browser processes your text in this tab. Reloading clears it.</aside>
-  </main>
-  <footer>Part of <a href="https://coolcode.ca/">the CoolCode collection</a>. {{ISSUE_LINK}}</footer>
-</body>
-</html>
+<a class="skip" href="#main">Skip to explorer</a>
+<header><a href="https://coolcode.ca/">← CoolCode</a><b>{{TITLE}}</b><a href="{{SOURCE_URL}}">Code ↗</a></header>
+<main id="main">
+<div class="hero"><span class="logo" aria-hidden="true"></span><div>
+<h1>Canada <i>online in 2003</i></h1>
+<p>Who saved music, checked email or played online? Pick two groups to compare.</p>
+{{COMMITMENTS}}
+</div></div>
+<noscript>Turn on JavaScript to compare estimates. The original Statistics Canada tables are linked below.</noscript>
+<p id="loading" role="status">Loading survey tables…</p>
+<div id="tool" hidden>
+<section class="desk" aria-label="Compare two groups">
+<div class="controls panel">
+<div class="eyebrow">01 / Compare two groups</div>
+<label>Survey table<select id="view"></select></label>
+<label>Measure<select id="activity"></select></label>
+<div class="pair"><label><span class="a">A</span> First group<select id="left"></select></label>
+<label><span class="b">B</span> Second group<select id="right"></select></label></div>
+<div class="btns"><button id="swap">⇄ Swap</button><button id="copy">Copy link</button><button id="csv">CSV ↓</button></div>
+<div id="notice" role="status"></div><input hidden readonly id="manual" aria-label="Comparison link">
+</div>
+<div id="comparison" class="panel" tabindex="-1">
+<div class="topline"><span class="lights" aria-hidden="true">● ● ●</span><span>Survey results / 2003</span></div>
+<div class="screen" aria-live="polite" aria-atomic="true">
+<h2 id="title"></h2>
+<p id="base"></p>
+<div class="matrix">
+<div class="a"><div class="location" id="placeA"></div><strong id="valueA"></strong><div class="pixels" id="pixelsA" aria-hidden="true"></div></div>
+<div class="b"><div class="location" id="placeB"></div><strong id="valueB"></strong><div class="pixels" id="pixelsB" aria-hidden="true"></div></div>
+</div>
+<div id="difference"></div>
+<div class="mini">One full block = 1 percentage point · <a id="source">Source</a></div>
+<p id="warn" hidden></p>
+</div>
+</div>
+</section>
+<nav id="presets" aria-label="Examples"><b>Try</b></nav>
+<div class="charts">
+<section class="panel">
+<div class="eyebrow">02 / One measure, all groups</div>
+<h2 id="rankTitle"></h2><p class="scope"></p>
+<div class="btns"><label>Sort by<select id="sort"><option value="original">Table order</option><option value="high">Highest first</option><option value="low">Lowest first</option></select></label>
+<label>Pick a bar to set<select id="side"><option value="left">Group A</option><option value="right">Group B</option></select></label></div>
+<div id="rank"></div>
+</section>
+<section class="panel">
+<div class="eyebrow">03 / Two groups, all measures</div>
+<h2>Where is the gap widest?</h2><p class="scope"></p>
+<p>Pick a measure to display it above. Pairs are ordered by the size of their gap.</p>
+<div id="legend"></div><div id="pairs"></div>
+</section>
+</div>
+<p class="note" id="caveat"></p>
+<section class="panel quiz">
+<div class="eyebrow">04 / The 2003 quiz</div>
+<div class="quizhead"><h2>Which was more common?</h2><b id="score"></b></div>
+<p id="prompt"></p>
+<div id="answers"></div>
+<div id="feedback" aria-live="polite"></div>
+<div class="btns" id="after" hidden>
+<button id="next">Next question →</button>
+<a id="check">See the table ↗</a>
+</div>
+</section>
+<section class="panel home">
+<div class="eyebrow">05 / A different survey base</div>
+<h2>Who had access at home?</h2>
+<p>Share of people with access at home. The 2000 survey covered ages 15 and up. The 2003 survey covered ages 16 and up and included laptops brought home from work. Canada excludes the territories here.</p>
+<div class="btns"><label>Technology<select id="access"><option value="internet">Internet</option><option value="computer">Computer</option></select></label>
+<label>Highlight a region<select id="region"></select></label></div>
+<div id="history" role="status"></div>
+<div class="years"><b class="b">2000</b> <b class="a">2003</b> <span>Gap in percentage points</span></div>
+<div id="homes"></div>
+<p>Territories have no published 2000 value in this table. Changes use the rounded percentages shown here. The two years cover different age ranges and surveys.</p>
+<a id="homeLink">Statistics Canada · Table 1 ↗</a>
+</section>
+</div>
+<section class="sources">
+<h2>Behind the numbers</h2>
+<p>Adapted from Statistics Canada, <a href="https://www150.statcan.gc.ca/n1/pub/56f0004m/2005012/ch2-eng.htm">Literacy and Digital Technologies</a> (December 2005), Connectedness Series, catalogue 56F0004MIE, no. 012, tables 1–10, pp. 7–12 and 19–22. The study draws on the 2003 Adult Literacy and Life Skills Survey and the 2000 General Social Survey. These are historical estimates. A difference may reflect sampling variation.</p>
+<p>The 2003 activity questions asked about a typical month. Respondents could report several activities. Computer users and Internet users are different groups. The age comparisons cover Canada. The international tables compare the six participating places. Shopping includes browsing without a purchase.</p>
+<p>* Statistics Canada flags a less reliable estimate due to sample size. In <a href="https://www150.statcan.gc.ca/n1/pub/56f0004m/56f0004m2005012-eng.pdf#page=11">Table 3 of the PDF</a>, the PEI coding estimate is 8.0% with footnote 1. The HTML runs these together as 8.01.</p>
+<p>Labels are shortened. The CSV includes all groups and measures in the selected survey table. Reviewed December 24, 2026. Independent adaptation without Statistics Canada endorsement.</p>
+<p>Comparisons and downloads run in this tab. A shared URL contains only the selected comparison and any home access choices. CoolCode counts aggregate visits. Source links open the provider’s site.</p>
+<p><b>Keep exploring</b> · <a href="https://coolcode.ca/mailhistory/">Compare early inboxes</a> · <a href="https://coolcode.ca/streaminghistory/">Track Canadian music launches</a> · <a href="https://coolcode.ca/internetgraveyard/">Find a retired chat service</a></p>
+</section>
+<!-- common-use-links -->
+</main>
+<footer><a href="{{SOURCE_URL}}">Source and data ↗</a> {{ISSUE_LINK}}</footer>
+</body></html>

@@ -1,7 +1,77 @@
-// Keep transformations separate from the DOM so they can be tested directly.
-export function cleanLines(text) {
-  if (typeof text !== 'string') throw new TypeError('Expected text');
-  const lines = text.split(/\r\n|\r|\n/).map(line => line.trim()).filter(Boolean);
-  const unique = [...new Set(lines)];
-  return { text: unique.join('\n'), count: unique.length, removed: lines.length - unique.length };
+// All selections are allowlisted against this edition of the survey.
+export function selection(data, opts, start) {
+  const choose = (obj, requested, fallback) => Object.hasOwn(obj,requested) ? requested :
+    Object.hasOwn(obj,fallback) ? fallback : Object.keys(obj)[0];
+  const view = choose(data.views, opts.view, start.view);
+  const {series,groups} = data.views[view];
+  const left = choose(groups, opts.left, start.left);
+  let right = choose(groups, opts.right, start.right);
+  if (left === right) right = Object.keys(groups).filter(c => c !== left).at(-1);
+  return {view,activity:choose(series,opts.activity,start.activity),left,right,
+          region:choose(data.home,opts.region, Object.hasOwn(data.home,left) ? left : 'CA'),
+          access:opts.access === 'computer' ? 'computer' : 'internet'};
+}
+export function readLink(data, hash, start) {
+  const opts = Object.fromEntries(new URLSearchParams(hash.replace(/^#/,'')));
+  return selection(data,opts,start);
+}
+export function gap(a,b) {
+  if (a == null || b == null) return null;
+  return (Math.round(a*10)-Math.round(b*10))/10;
+}
+export function differences(series,left,right) {
+  return Object.entries(series).map(([id,row]) => ({
+    ...row,id,diff:Math.abs(gap(row.values[left],row.values[right]))
+  })).sort((a,b)=>b.diff-a.diff);
+}
+export function rank(values,mode) {
+  const all=Object.entries(values);
+  if (mode==='original') return all;
+  return all.sort((a,b)=>(mode==='high'?-1:1)*(a[1]-b[1]));
+}
+export function pixels(value) {
+  return Array.from({length:100},(_,i)=>Math.max(0,Math.min(100,Math.round((value-i)*100))));
+}
+export function scope(view) {
+  if (view.table===10) return 'Share of '+view.base+' who agreed';
+  if (view.table===7) return 'Home computer time · '+view.base+' in a typical month';
+  return 'Share of '+view.base+' in a typical month';
+}
+export function exportCsv(view) {
+  const lines=[['year','group','measure','population','percent','lower_reliability','source']];
+  for (const item of Object.values(view.series)) {
+    for (const [key,label] of Object.entries(view.groups)) {
+      lines.push([2003,label,item.label,scope(view),item.values[key],item.flags.includes(key),view.source]);
+    }
+  }
+  return lines.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n')+'\r\n';
+}
+
+// Draw only within one table and population. Remove flagged estimates.
+// Each round uses a different body of evidence when enough tables exist.
+export function questionSet(views, count, random=Math.random) {
+  const available = [];
+  for(const [id, view] of Object.entries(views)) {
+    if(view.table===10)continue;
+    const questions=[];
+    for(const [group,name] of Object.entries(view.groups)) {
+      const rows=Object.entries(view.series).filter(([,r])=>!r.flags.includes(group));
+      for(let i=0;i<rows.length;i++) {
+        for(let j=0;j<i;j++) {
+          const [a,b]=[rows[i],rows[j]];
+          const diff=Math.abs(gap(a[1].values[group],b[1].values[group]));
+          if(diff>=5&&diff<=24)questions.push({id,name,group,diff,pair:[a,b]});
+        }
+      }
+    }
+    if(questions.length)available.push(questions);
+  }
+  const result=[];
+  while(available.length&&result.length<count) {
+    const [choices]=available.splice(Math.floor(random()*available.length),1);
+    const q=choices[Math.floor(random()*choices.length)];
+    if(random()<.5)q.pair.reverse();
+    result.push(q);
+  }
+  return result;
 }
