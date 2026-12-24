@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="{{DESCRIPTION}}">
-<title>Compare Internet Use in Canada in 2003 · CoolCode</title>
+<title>Compare Canadian Internet Use, 2000–2003 · CoolCode</title>
 <link rel="stylesheet" href="./style.css">
 <link rel="icon" href="./icon.svg">
 <script type="module" src="./app.mjs"></script>
@@ -15,8 +15,8 @@
 <header><a href="https://coolcode.ca/">← CoolCode</a><b>{{TITLE}}</b><a href="{{SOURCE_URL}}">Code ↗</a></header>
 <main id="main">
 <div class="hero"><span class="logo" aria-hidden="true"></span><div>
-<h1>Canada <i>online in 2003</i></h1>
-<p>Who saved music, checked email or played online? Pick two groups to compare.</p>
+<h1>Canada <i>online in <span id="heroYear">2003</span></i></h1>
+<p>Compare music, email and games across Canada. Or <a href="#view=connection&amp;activity=buy&amp;left=LH&amp;right=HL&amp;year=2003">try dial-up vs broadband</a>.</p>
 {{COMMITMENTS}}
 </div></div>
 <noscript>Turn on JavaScript to compare estimates. The original Statistics Canada tables are linked below.</noscript>
@@ -25,7 +25,8 @@
 <section class="desk" aria-label="Compare two groups">
 <div class="controls panel">
 <div class="eyebrow">01 / Compare two groups</div>
-<label>Survey table<select id="view"></select></label>
+<label>Survey topic<select id="view"></select></label>
+<div id="calendar" hidden><span>Survey year</span><div class="btns" id="yearButtons" role="group" aria-label="Survey year"></div></div>
 <label>Measure<select id="activity"></select></label>
 <div class="pair"><label><span class="a">A</span> First group<select id="left"></select></label>
 <label><span class="b">B</span> Second group<select id="right"></select></label></div>
@@ -33,7 +34,7 @@
 <div id="notice" role="status"></div><input hidden readonly id="manual" aria-label="Comparison link">
 </div>
 <div id="comparison" class="panel" tabindex="-1">
-<div class="topline"><span class="lights" aria-hidden="true">● ● ●</span><span>Survey results / 2003</span></div>
+<div class="topline"><span class="lights" aria-hidden="true">● ● ●</span><span id="surveyDate">Survey results / 2003</span></div>
 <div class="screen" aria-live="polite" aria-atomic="true">
 <h2 id="title"></h2>
 <p id="base"></p>
@@ -43,11 +44,34 @@
 </div>
 <div id="difference"></div>
 <div class="mini">One full block = 1 percentage point · <a id="source">Source</a></div>
+<p id="intensity" hidden>High use means going online at least 7 times a week for a total of over 39 hours a month per household. Other online households count as low use.</p>
 <p id="warn" hidden></p>
 </div>
 </div>
 </section>
 <nav id="presets" aria-label="Examples"><b>Try</b></nav>
+<section class="panel" id="connectionTrend" hidden aria-labelledby="trendTitle">
+<div>
+<div class="eyebrow">Households / Canada · 2001–03</div>
+<h2 id="trendTitle"></h2>
+<p>Pick a year to compare the two groups above. Bars run from 0 to 100% of each group. The gap is in percentage points (pp).</p>
+<div id="trendLegend"></div>
+<div id="trendYears"></div>
+<a id="trendLink">Activity table ↗</a>
+</div>
+<div>
+<div class="eyebrow">Connection mix / Canada · 2001–03</div>
+<h2>Who was online?</h2>
+<p>Share of Canadian households using the Internet at home in a typical month that fell into each group. Totals may differ from 100% due to rounding.</p>
+<table id="mix" aria-label="Share of online households by connection speed and intensity"></table>
+<a id="mixLink">Household mix · Table 3 ↗</a>
+</div>
+<div class="matches">
+<h3>What if you held one thing constant?</h3>
+<p>Keep the selected activity and year. Try two groups with the same level of use or the same connection speed.</p>
+<div id="matches" class="btns"></div>
+</div>
+</section>
 <div class="charts">
 <section class="panel">
 <div class="eyebrow">02 / One measure, all groups</div>
@@ -91,11 +115,12 @@
 <section class="sources">
 <h2>Behind the numbers</h2>
 <p>Adapted from Statistics Canada, <a href="https://www150.statcan.gc.ca/n1/pub/56f0004m/2005012/ch2-eng.htm">Literacy and Digital Technologies</a> (December 2005), Connectedness Series, catalogue 56F0004MIE, no. 012, tables 1–10, pp. 7–12 and 19–22. The study draws on the 2003 Adult Literacy and Life Skills Survey and the 2000 General Social Survey. These are historical estimates. A difference may reflect sampling variation.</p>
-<p>The 2003 activity questions asked about a typical month. Respondents could report several activities. Computer users and Internet users are different groups. The age comparisons cover Canada. The international tables compare the six participating places. Shopping includes browsing without a purchase.</p>
+<p>The 2003 individual activity questions asked about a typical month. Respondents could report several activities. Computer users and Internet users are different groups. The age comparisons cover Canada. The international tables compare the six participating places. Shopping includes browsing without a purchase.</p>
 <p>* Statistics Canada flags a less reliable estimate due to sample size. In <a href="https://www150.statcan.gc.ca/n1/pub/56f0004m/56f0004m2005012-eng.pdf#page=11">Table 3 of the PDF</a>, the PEI coding estimate is 8.0% with footnote 1. The HTML runs these together as 8.01.</p>
-<p>Labels are shortened. The CSV includes all groups and measures in the selected survey table. Reviewed December 24, 2026. Independent adaptation without Statistics Canada endorsement.</p>
-<p>Comparisons and downloads run in this tab. A shared URL contains only the selected comparison and any home access choices. CoolCode counts aggregate visits. Source links open the provider’s site.</p>
-<p><b>Keep exploring</b> · <a href="https://coolcode.ca/mailhistory/">Compare early inboxes</a> · <a href="https://coolcode.ca/streaminghistory/">Track Canadian music launches</a> · <a href="https://coolcode.ca/internetgraveyard/">Find a retired chat service</a></p>
+<p>Dial-up vs broadband uses a separate Household Internet Use Survey. Adapted from Statistics Canada, <a href="https://www150.statcan.gc.ca/n1/pub/88f0006x/2008003/part-partie1-eng.htm">Understanding Internet Usage Among Broadband Households</a> (December 2008), catalogue 88F0006X, no. 3, tables 3, 5–8 and 10, pp. 10–18. For 2001–03 the authors classified connections by reported speed, cost and plan, omitting those they could not classify. Dial-up and broadband correspond to the study’s low and high speeds. The results describe households and cannot show that speed caused a change.</p>
+<p>Labels are shortened. The CSV includes all groups and measures in the selected survey table. The connection CSV includes all three years and the separate household mix. Reviewed December 24, 2026. Independent adaptation without Statistics Canada endorsement.</p>
+<p>Comparisons and downloads run in this tab. A shared URL contains only the selected comparison, its survey year and any home access choices. CoolCode counts aggregate visits. Source links open the provider’s site.</p>
+<p><b>Keep exploring</b> · <a href="https://coolcode.ca/sharewareshelf/">Estimate a dial-up download</a> · <a href="https://coolcode.ca/mailhistory/">Compare early inboxes</a> · <a href="https://coolcode.ca/streaminghistory/">Track Canadian music launches</a> · <a href="https://coolcode.ca/internetgraveyard/">Find a retired chat service</a></p>
 </section>
 <!-- common-use-links -->
 </main>

@@ -1,4 +1,4 @@
-import {readLink,selection,gap,differences,rank,pixels,scope,exportCsv,questionSet} from './model.mjs';
+import {readLink,selection,gap,differences,rank,pixels,scope,exportCsv,questionSet,withConnections,viewFor,trend} from './model.mjs';
 const $ = id => document.getElementById(id);
 const label = (id,value) => { $(id).textContent=value; };
 const el = (name,cls='',text='') => {
@@ -28,7 +28,7 @@ function bar(value,cls) {
 }
 function setup(data,presets) {
   let state=readLink(data,location.hash,presets[0]);
-  const current=()=>data.views[state.view];
+  const current=()=>viewFor(data,state);
   const active=()=>current().series[state.activity];
   function writeURL() {
     const params=new URLSearchParams(state);
@@ -62,10 +62,14 @@ function setup(data,presets) {
     }
     const diff=gap(item.values[left],item.values[right]);
     const number=Math.abs(diff).toFixed(1);
-    label('difference',diff===0?'Same reported share':
-      view.groups[diff>0?left:right]+' higher by '+number+' percentage point'+(Math.abs(diff)===1?'':'s'));
-    $('source').href=view.source;
-    label('source','Table '+view.table+' ↗');
+    const winner=view.groups[diff>0?left:right];
+    const points=number+' percentage point'+(Math.abs(diff)===1?'':'s');
+    label('difference',diff===0?'Same reported share':view.years?
+      points+' higher for '+winner.toLowerCase():winner+' higher by '+points);
+    label('heroYear',state.year||'2003');
+    label('surveyDate','Survey results / '+(state.year||'2003'));
+    $('source').href=item.source||view.source;
+    label('source','Table '+(item.table||view.table)+' ↗');
     $('warn').hidden=![left,right].some(k=>item.flags.includes(k));
     label('warn','* Lower reliability due to sample size.');
   }
@@ -97,6 +101,51 @@ function setup(data,presets) {
       button.onclick=()=>change({activity:item.id},true);
       return button;
     }));
+  }
+  function drawConnections(view) {
+    const {years,groups,mix}=view;
+    for(const id of ['calendar','connectionTrend','intensity'])$(id).hidden=!years;
+    label('csv',years?'3 years CSV ↓':'CSV ↓');
+    if(!years)return;
+    const {left,right,year}=state;
+    const item=active();
+    label('trendTitle',item.label);
+    $('trendLink').href=item.source;
+    label('trendLink','Activity · Table '+item.table+' ↗');
+    $('mixLink').href=mix.source;
+    $('trendLegend').replaceChildren(el('span','a','A · '+groups[left]),el('span','b','B · '+groups[right]));
+    const annual=trend(item,years,left,right);
+    $('trendYears').replaceChildren(...annual.map(row=>{
+      const button=el('button','trendYear');
+      button.setAttribute('aria-pressed',String(row.year===year));
+      button.append(el('strong','',row.year));
+      for(const side of ['a','b']) {
+        const v=row[side];
+        const line=el('span',side);
+        line.append(el('b','',side.toUpperCase()+' · '+pct(v)),bar(v,side));
+        button.append(line);
+      }
+      const lead=row.diff===0?'Tie':(row.diff>0?'A':'B')+' +'+Math.abs(row.diff).toFixed(1)+' pp';
+      button.append(el('span','lead',lead));
+      button.onclick=()=>change({year:row.year},true);
+      return button;
+    }));
+    const head=el('tr');
+    head.append(el('th','','Group'));
+    for(const y of years)head.append(el('th','',y));
+    $('mix').replaceChildren(head,...Object.keys(mix.byYear[year]).map(key=>{
+      const row=el('tr',key===left?'a':key===right?'b':'');
+      const name=el('th','',groups[key]);
+      name.scope='row';
+      row.append(name);
+      for(const y of years)row.append(el('td',y===year?'selectedYear':'',pct(mix.byYear[y][key])));
+      return row;
+    }));
+    for(const [i,button] of [...$('matches').children].entries()){
+      const pair=view.pairs[i];
+      button.setAttribute('aria-pressed',String(left===pair.left && right===pair.right));
+    }
+    for(const button of $('yearButtons').children)button.setAttribute('aria-pressed',String(button.value===year));
   }
   function drawHome() {
     const groups=data.views.web.groups;
@@ -143,11 +192,13 @@ function setup(data,presets) {
     drawRank();
     drawPairs();
     drawHome();
-    for (const node of document.querySelectorAll('.scope'))node.textContent='2003 · '+scope(v)+'. Each bar runs from 0 to 100%.';
-    label('caveat','Groups A and B use the same table. Estimates may differ by chance.'+
+    drawConnections(v);
+    for (const node of document.querySelectorAll('.scope'))node.textContent=(state.year||'2003')+' · '+scope(v)+'. Each bar runs from 0 to 100%.';
+    label('caveat',v.years?'Groups A and B use the same survey year. Differences may reflect sampling variation.':
+      'Groups A and B use the same table. Estimates may differ by chance.'+
       (Object.values(v.series).some(t=>t.flags.length)?' * Less reliable estimate due to sample size.':''));
     for(const [i,b] of [...$('presets').querySelectorAll('button')].entries()) {
-      b.setAttribute('aria-pressed',String(['view','activity','left','right'].every(k=>state[k]===presets[i][k])));
+      b.setAttribute('aria-pressed',String(['view','activity','left','right'].every(k=>state[k]===presets[i][k]) && (!presets[i].year||state.year===presets[i].year)));
     }
   }
   function pick(side,key,scroll=false) {
@@ -155,6 +206,17 @@ function setup(data,presets) {
     const changes={[side]:key};
     if(state[other]===key)changes[other]=state[side];
     change(changes,scroll);
+  }
+  for(const {label:name,left,right} of data.views.connection.pairs) {
+    const button=el('button','',name);
+    button.onclick=()=>change({left,right},true);
+    $('matches').append(button);
+  }
+  for(const year of data.views.connection.years) {
+    const button=el('button','',year);
+    button.value=year;
+    button.onclick=()=>change({year});
+    $('yearButtons').append(button);
   }
   select('region',data.views.web.groups,state.region);
   for(const p of presets) {
@@ -169,8 +231,9 @@ function setup(data,presets) {
     const keys=Object.keys(v.groups);
     let {left,right}=state;
     if(!Object.hasOwn(v.groups,left)||!Object.hasOwn(v.groups,right)) {
-      left=keys.includes('CA')?'CA':keys[0];
-      right=keys.includes('US')?'US':keys.includes('BC')?'BC':keys.at(-1);
+      const example=presets.find(p=>p.view===view && v.years);
+      left=example?.left || (keys.includes('CA')?'CA':keys[0]);
+      right=example?.right || (keys.includes('US')?'US':keys.includes('BC')?'BC':keys.at(-1));
     }
     change({view,left,right,activity:Object.hasOwn(v.series,state.activity)?state.activity:Object.keys(v.series)[0]});
   };
@@ -195,7 +258,7 @@ function setup(data,presets) {
     const a=el('a');
     const url=URL.createObjectURL(new Blob([exportCsv(current())],{type:'text/csv;charset=utf-8'}));
     a.href=url;
-    a.download='first-online-table-'+current().table+'.csv';
+    a.download=state.year?'first-online-households-2001-2003.csv':'first-online-table-'+current().table+'.csv';
     a.click();
     setTimeout(()=>URL.revokeObjectURL(url),3000);
   };
@@ -209,7 +272,8 @@ function setup(data,presets) {
   $('loading').hidden=true;
   $('tool').hidden=false;
 }
-Promise.all([read('survey'),read('presets')]).then(([data,presets])=>setup(data,presets)).catch(e=>{
+Promise.all([read('survey'),read('presets'),read('connections')])
+  .then(([survey,presets,connections])=>setup(withConnections(survey,connections),presets)).catch(e=>{
   label('loading','The tables could not load. Reload this page or open the source below.');
   console.error(e);
 });

@@ -79,6 +79,37 @@ def main():
                     for button in p.locator("#presets button").all():
                         button.click()
                         assert button.get_attribute("aria-pressed") == "true"
+                    p.goto(base + "#view=connection&activity=buy&left=LH&right=HL&year=2003")
+                    p.wait_for_function("document.querySelector('#valueA').textContent==='37.6%'")
+                    assert p.inner_text("#valueB") == "32.6%"
+                    assert p.locator("#source").get_attribute("href").endswith("/t030-eng.htm")
+                    assert p.locator("#mix tr").count() == 5
+                    assert p.locator("#trendYears button").count() == 3
+                    assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                    p.screenshot(path=screenshots / f"connections-{width}.png")
+                    p.locator("#connectionTrend").screenshot(path=screenshots / f"trend-{width}.png")
+                    p.click("#yearButtons button[value='2001']")
+                    assert p.inner_text("#valueA") == "31.8%"
+                    assert "year=2001" in p.url
+                    p.select_option("#activity", "leisure")
+                    assert "2.4 percentage points higher for dial-up" in p.inner_text("#difference")
+                    p.locator("#trendYears button").last.click()
+                    assert "1.4 percentage points higher for broadband" in p.inner_text("#difference")
+                    assert p.inner_text("#heroYear") == "2003"
+                    p.reload()
+                    p.locator("#tool").wait_for()
+                    assert p.input_value("#activity") == "leisure"
+                    assert p.locator("#source").get_attribute("href").endswith("/t033-eng.htm")
+                    with p.expect_download() as dl:
+                        p.click("#csv")
+                    assert len(dl.value.path().read_text().splitlines()) == 88
+                    p.locator("#matches button").first.click()
+                    assert p.input_value("#activity") == "leisure"
+                    assert p.inner_text("#valueB") == "90.9%"
+                    assert p.input_value("#right") == "HH"
+                    assert p.locator("#matches button").first.get_attribute("aria-pressed") == "true"
+                    p.select_option("#view", "pc")
+                    assert not p.is_visible("#connectionTrend") and "year=" not in p.url
                     for i in range(5):
                         p.locator("#answers button").first.click()
                         assert p.locator("#answers .winner").count() == 1

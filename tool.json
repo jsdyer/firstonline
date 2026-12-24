@@ -1,7 +1,7 @@
 {
   "id": "firstonline",
   "title": "First Online",
-  "description": "Compare what Canadians did online in 2003 by province, territory or age. Check how home access changed from 2000 to 2003.",
+  "description": "Compare what Canadians did online in 2003 by region or age. See how dial-up and broadband households used the Internet from 2001 to 2003.",
   "category": "explorers",
   "tags": [
     "Internet history",
@@ -11,7 +11,9 @@
     "online games",
     "CD-ROM",
     "chat rooms",
-    "home Internet"
+    "home Internet",
+    "dial-up",
+    "broadband"
   ],
   "icon": "mail",
   "url": "/firstonline/",
@@ -20,6 +22,6 @@
   "access": "browser",
   "data_info": {
     "mode": "reference",
-    "detail": "Statistics Canada survey tables on Internet use, computers and home access in 2000 and 2003."
+    "detail": "Statistics Canada survey tables on Internet use, computers, home access and connection speed from 2000 to 2003."
   }
 }

@@ -1,9 +1,9 @@
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {readLink,selection,gap,differences,rank,pixels,scope,exportCsv,questionSet} from '../web/model.mjs';
+import {readLink,selection,gap,differences,rank,pixels,scope,exportCsv,questionSet,withConnections,viewFor,trend} from '../web/model.mjs';
 const load=name=>JSON.parse(readFileSync(new URL('../web/data/'+name+'.json',import.meta.url)));
-const data=load('survey'), presets=load('presets'), start=presets[0];
+const data=withConnections(load('survey'),load('connections')), presets=load('presets'), start=presets[0];
 const {web,age,pc,hours,opinions}=data.views;
 test('all presets and arbitrary valid pairs round-trip. Unknown fragments fall back',()=>{
   for(const p of presets){
@@ -64,4 +64,32 @@ test('quiz never mixes tables, includes a tie or uses a flagged value',()=>{
     }
   }
   assert.deepEqual(questionSet({},5),[]);
+});
+
+test('household comparisons stay in the selected year and keep URLs compatible',()=>{
+  const link='#view=connection&activity=buy&left=LH&right=HL&year=2002';
+  const state=readLink(data,link,start);
+  const view=viewFor(data,state);
+  assert.equal(state.year,'2002');
+  assert.equal(view.series.buy.values.LH,32.9);
+  assert.equal(view.series.buy.values.HL,30.1);
+  assert.match(scope(view),/households/);
+  assert.equal(readLink(data,link+'&year=1900',start).year,'2003');
+  assert.equal(readLink(data,'#view=web&year=2001',start).year,undefined);
+  assert.deepEqual(trend(view.series.buy,view.years,'LH','HL').map(t=>t.diff),[6.9,2.8,5]);
+  assert.deepEqual(trend(view.series.leisure,view.years,'LH','HL').map(t=>t.diff),[2.4,0.1,-1.4]);
+  assert.equal(viewFor(data,selection(data,{...state,year:'2003'},start)).series.buy.values.LH,37.6);
+  assert.equal(view.series.buy.values.LH,32.9);
+  const csv=exportCsv(view);
+  assert.equal(csv.split('\r\n').filter(Boolean).length,88);
+  assert.match(csv,/"2001","Broadband · high use","Made an online purchase",.*"37.4",.*t030-eng/);
+  assert.match(csv,/"2003","Dial-up · low use","Share of online households",.*"26.2",.*t028-eng/);
+  assert.equal(csv.includes('undefined'),false);
+});
+test('a custom connection measure appears in year comparisons',()=>{
+  const custom=structuredClone(data);
+  custom.views.connection.series.example={...custom.views.connection.series.email,label:'Extra'};
+  const state=selection(custom,{view:'connection',activity:'example',year:'2001'},start);
+  assert.equal(viewFor(custom,state).series[state.activity].values.all,95.4);
+  assert.equal(questionSet({connection:custom.views.connection},5).length,0);
 });
