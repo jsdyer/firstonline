@@ -1,3 +1,4 @@
+import {desktop} from './desktop.mjs';
 import {readLink,selection,gap,differences,rank,pixels,scope,exportCsv,questionSet,withConnections,viewFor,trend} from './model.mjs';
 const $ = id => document.getElementById(id);
 const label = (id,value) => { $(id).textContent=value; };
@@ -262,13 +263,23 @@ function setup(data,presets) {
     a.click();
     setTimeout(()=>URL.revokeObjectURL(url),3000);
   };
+  const game=desktop(data.views.devices,opts=>{
+    change(opts,true);
+  });
+  $('open-tables').onclick=()=>{
+    game.hide();
+    change({});
+    $('view').focus();
+  };
   window.addEventListener('hashchange',()=>{
     if(location.hash==='#main')return;
     state=readLink(data,location.hash,presets[0]);
     render();
+    game.load();
   });
   runQuiz(data.views);
   render();
+  game.load();
   $('loading').hidden=true;
   $('tool').hidden=false;
 }

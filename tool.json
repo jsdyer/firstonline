@@ -1,7 +1,7 @@
 {
   "id": "firstonline",
   "title": "First Online",
-  "description": "Compare what Canadians did online in 2003 by region or age. See how dial-up and broadband households used the Internet from 2001 to 2003.",
+  "description": "Fax or cellphone? Guess which Canadians used more in 2003 on a retro map. Compare Internet habits by age, region and connection speed.",
   "category": "explorers",
   "tags": [
     "Internet history",
@@ -13,7 +13,12 @@
     "chat rooms",
     "home Internet",
     "dial-up",
-    "broadband"
+    "broadband",
+    "fax",
+    "cellphones",
+    "device game",
+    "2003",
+    "technology history"
   ],
   "icon": "mail",
   "url": "/firstonline/",

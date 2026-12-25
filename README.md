@@ -2,11 +2,18 @@
 
 [Compare Canadian Internet use in 2003](https://coolcode.ca/firstonline/) · [Survey data](web/data/survey.json) · [Household data](web/data/connections.json) · [Examples](web/data/presets.json)
 
-Explore Canadian Internet habits, computer use and home access in the early 2000s. Each square in the comparison grid represents one percentage point. Fractions of a square preserve the survey's precision.
+[Take the device challenge](https://coolcode.ca/firstonline/#map=NU&pair=fax-mobile&mode=play) or explore Canadian Internet habits, computer use and home access in the early 2000s. Each square in the comparison grid represents one percentage point. Fractions of a square preserve the survey's precision.
 
 <!-- coolcode:guide -->
-Compare Nova Scotia with British Columbia for saving music, then switch to email. The higher estimate changes sides. Try Dial-up vs broadband to compare online purchases in 2003. High-use dial-up households reported more buying than low-use broadband households. Choose Both high use and the order reverses. Household results cover 2001–03 and are separate from the individual surveys.
+Pick fax or cellphone in Nunavut in 2003, then reveal Canada. Fax use led in all three territories and cellphone use led in all ten provinces. Pick another matchup or compare the selected device with the national estimate. Open Survey explorer to see music, email and the separate dial-up and broadband household surveys.
 <!-- /coolcode:guide -->
+
+## The 2003 device game
+
+[Reveal the map](https://coolcode.ca/firstonline/#map=NU&pair=fax-mobile&mode=all). In Nunavut, 46.4% reported using a fax and 16.5% a cellphone. [Statistics Canada Table 6](https://www150.statcan.gc.ca/n1/pub/56f0004m/2005012/tbl/tbl6-eng.htm) measures personal use by people aged 16–65 in a typical month, including work or other locations. People could report both. The map compares published estimates, with a tile per province or territory regardless of size or population. Differences may reflect sampling variation.
+
+The ten matchups come from all pairs of the five devices. Give each place one try per matchup. Changing the pair or starting over resets local guesses. Copy link shares the place, pair and whether to show a question, a single result or the whole map. No score or guess history is included. The original survey and connection links open directly in Survey explorer.
+
 
 ## Start with a question
 
@@ -40,6 +47,8 @@ The authors considered Canadian households where someone used the Internet at ho
 The selected groups and measures appear in the URL fragment. Comparison, quizzes and downloads happen locally with no local storage. Copy link includes the home chart choices and, for households, the year. CSV exports the selected 2003 individual table with its population and source. The connection CSV includes all three years, with the source and population for each activity and group share. The standard CoolCode header supports site search, aggregate visit counts and issue reports. External links open the named publisher.
 
 ## Expand or customize
+
+Change the initial device pair and place in [devices.mjs](web/devices.mjs). Its tile coordinates control the schematic layout. A new geographic key gets an automatic position until mapped. New device columns need a matching entry in the survey importer, an illustration named `pic-KEY` in [index.html](web/index.html) and a review of the table labels, flags and population. Recheck every pair with the tests below.
 
 Edit [presets.json](web/data/presets.json) to add another comparison. Each example needs a label, a view key, a series key in activity and two distinct group keys in left and right. For a household comparison use view `connection`, a year string from [connections.json](web/data/connections.json) and its group and series keys. The first letter of each two-letter group key is speed and the second is intensity, with H for high and L for low. The key `all` selects the published total. Change PAIRS in [import_connections.py](scripts/import_connections.py) to add a comparison shortcut that keeps the current year and activity. All subjects, groups and measures in the data remain selectable independently of these shortcuts.
 

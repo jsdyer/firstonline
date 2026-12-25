@@ -33,6 +33,37 @@ def main():
                     errors = []
                     p.on("pageerror", lambda e: errors.append(str(e)))
                     base = f"http://127.0.0.1:{server.server_port}/firstonline/"
+                    p.goto(base)
+                    p.locator("#desktop").wait_for()
+                    assert p.locator("#tiles button").count()==13
+                    assert p.locator("#device-pair option").count()==10
+                    assert "Nunavut" in p.inner_text("#device-prompt")
+                    p.locator("#hardware button").first.press("Enter")
+                    assert "Correct!" in p.inner_text("#device-feedback")
+                    assert "29.9" in p.inner_text("#device-feedback")
+                    p.locator("#hardware button").last.press("Enter")
+                    assert "1 / 1" in p.inner_text("#device-score")
+                    p.click("#advance-map")
+                    assert p.locator("#tiles [data-mark=A]").count()==1
+                    p.click("#reveal-map")
+                    assert "all three territories" in p.inner_text("#tile-key")
+                    assert p.locator("#tiles [data-mark=B]").count()==10
+                    p.locator('#tiles button[aria-label^="Nunavut"]').click()
+                    assert p.url.endswith("#map=NU&pair=fax-mobile&mode=all")
+                    p.reload()
+                    p.locator("#tiles [data-mark=A]").first.wait_for()
+                    assert "Map revealed" in p.inner_text("#device-score")
+                    p.click("#match-data")
+                    assert p.inner_text("#valueA")=="46.4%" and p.inner_text("#valueB")=="54.5%"
+                    p.click("#open-map")
+                    p.click("#new-map")
+                    for i in range(10):
+                        p.select_option("#device-pair",index=i)
+                        assert p.locator('#tiles [data-mark=""]').count()==13
+                        p.locator("#hardware button").last.click()
+                        assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                    p.click("#open-tables")
+                    assert p.locator("#desktop").is_hidden()
                     p.goto(base + "#activity=music&left=NS&right=BC")
                     p.locator("#tool").wait_for()
                     assert p.inner_text("#valueA") == "44.4%"
